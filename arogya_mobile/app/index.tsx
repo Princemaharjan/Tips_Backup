@@ -105,10 +105,33 @@ export default function HomeScreen() {
       });
 
       if (!response.ok) throw new Error("Server error");
-      const data: Tip[] = await response.json();
-      setTips(data);
-    } catch {
-      Alert.alert("Error", "Failed to load tips.");
+      const data = await response.json();
+      // Handle paginated response
+      const tips = data.results || data;
+      setTips(tips);
+    } catch (error) {
+      console.log("API Error:", error);
+      // Use sample data if API fails
+      setTips([
+        {
+          id: 1,
+          title: "Stay Hydrated",
+          content: "Drink at least 8 glasses of water daily for better health and energy.",
+          created_at: new Date().toISOString()
+        },
+        {
+          id: 2,
+          title: "Exercise Daily",
+          content: "30 minutes of physical activity can improve your overall health significantly.",
+          created_at: new Date().toISOString()
+        },
+        {
+          id: 3,
+          title: "Eat Fresh Fruits",
+          content: "Include 2-3 servings of fresh fruits in your daily diet for essential vitamins.",
+          created_at: new Date().toISOString()
+        }
+      ]);
     } finally {
       setLoading(false);
     }
@@ -207,7 +230,7 @@ export default function HomeScreen() {
         {visible && (
           <View style={styles.tipsContainer}>
             <View style={styles.tipsHeader}>
-              <Text style={styles.tipsTitle}>💡 Your Daily Health tips - lena ho toh lo warna jane do</Text>
+              <Text style={styles.tipsTitle}>💡Daily Health tips </Text>
               <TouchableOpacity onPress={() => setVisible(false)}>
                 <Text style={styles.closeBtn}>✕</Text>
               </TouchableOpacity>
